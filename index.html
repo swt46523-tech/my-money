@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f1f2ef" />
+    <meta
+      name="description"
+      content="My Money 是一个简洁、私密的本地个人记账工具。"
+    />
+    <title>My Money · 个人记账</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="page-texture" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <header class="site-header">
+        <a class="brand" href="#" aria-label="My Money 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img">
+              <path
+                d="M5 7.25h11.5A2.5 2.5 0 0 1 19 9.75v8.5a1.75 1.75 0 0 1-1.75 1.75H6.5A2.5 2.5 0 0 1 4 17.5V8.25a1 1 0 0 1 1-1Zm0 2.5h11.25a.75.75 0 0 1 .75.75v.75H5v-1.5Zm10.25 4.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"
+              />
+            </svg>
+          </span>
+          <span>
+            <strong>My Money</strong>
+            <small>简单记账，清楚生活</small>
+          </span>
+        </a>
+
+        <button class="button button-primary" id="jumpToForm" type="button">
+          <span aria-hidden="true">＋</span>
+          记一笔
+        </button>
+      </header>
+
+      <div class="storage-alert" id="storageAlert" role="alert" hidden>
+        <div>
+          <strong>本地数据提示</strong>
+          <p id="storageAlertText"></p>
+        </div>
+        <button
+          class="icon-button"
+          id="dismissStorageAlert"
+          type="button"
+          aria-label="关闭提示"
+        >
+          ×
+        </button>
+      </div>
+
+      <main>
+        <section class="overview" aria-labelledby="overviewTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">收支概览</p>
+              <h1 id="overviewTitle">今天的账，今天清楚</h1>
+            </div>
+            <p class="summary-period" id="summaryPeriod">全部账单</p>
+          </div>
+
+          <div class="summary-grid">
+            <article class="summary-card income-card">
+              <div class="summary-card-top">
+                <span>收入</span>
+                <span class="summary-dot income-dot" aria-hidden="true"></span>
+              </div>
+              <strong id="totalIncome">¥0.00</strong>
+              <p id="incomeCount">共 0 笔收入</p>
+            </article>
+
+            <article class="summary-card expense-card">
+              <div class="summary-card-top">
+                <span>支出</span>
+                <span class="summary-dot expense-dot" aria-hidden="true"></span>
+              </div>
+              <strong id="totalExpense">¥0.00</strong>
+              <p id="expenseCount">共 0 笔支出</p>
+            </article>
+
+            <article class="summary-card balance-card">
+              <div class="summary-card-top">
+                <span>账户结余</span>
+                <span class="balance-label" id="balanceLabel">收支平衡</span>
+              </div>
+              <strong id="totalBalance">¥0.00</strong>
+              <p>收入减去支出</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel budget-panel" aria-labelledby="budgetTitle">
+          <div class="budget-heading">
+            <div>
+              <p class="eyebrow">预算计划</p>
+              <h2 id="budgetTitle">把钱提前安排好</h2>
+              <p class="budget-intro">
+                先设置每月总预算，再按自己的习惯分配给各个支出分类。
+              </p>
+            </div>
+            <label class="budget-month-field">
+              <span>预算月份</span>
+              <input id="budgetMonth" type="month" required />
+            </label>
+          </div>
+
+          <div class="budget-stats">
+            <article class="budget-stat">
+              <span>总预算</span>
+              <strong id="budgetTotalAmount">未设置</strong>
+              <small>本月可支配支出上限</small>
+            </article>
+            <article class="budget-stat">
+              <span>当月支出</span>
+              <strong id="budgetSpentAmount">¥0.00</strong>
+              <small>包含全部支出分类</small>
+            </article>
+            <article class="budget-stat">
+              <span>剩余预算</span>
+              <strong id="budgetRemainingAmount">—</strong>
+              <small id="budgetRemainingHint">设置预算后自动计算</small>
+            </article>
+          </div>
+
+          <div class="budget-usage">
+            <div class="budget-usage-label">
+              <span id="budgetUsageText">还没有设置预算</span>
+              <strong id="budgetUsagePercent">0%</strong>
+            </div>
+            <div
+              class="budget-progress"
+              role="progressbar"
+              aria-label="总预算使用进度"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="budgetTotalProgress"
+            >
+              <span id="budgetTotalBar"></span>
+            </div>
+          </div>
+
+          <div class="budget-layout">
+            <form class="budget-editor" id="budgetForm" novalidate>
+              <div class="budget-editor-heading">
+                <h3>设置本月预算</h3>
+                <p>分类可以不全部用完总预算，差额会保留为未分配金额。</p>
+              </div>
+
+              <label class="field budget-total-field">
+                <span>总预算</span>
+                <span class="amount-input">
+                  <span aria-hidden="true">¥</span>
+                  <input
+                    id="budgetTotalInput"
+                    type="number"
+                    inputmode="decimal"
+                    min="0.01"
+                    max="99999999.99"
+                    step="0.01"
+                    placeholder="例如：800.00"
+                    autocomplete="off"
+                  />
+                </span>
+              </label>
+
+              <div class="budget-allocation-heading">
+                <span>分类分配</span>
+                <strong id="budgetUnallocated">请先填写总预算</strong>
+              </div>
+
+              <div
+                class="budget-category-inputs"
+                id="budgetCategoryInputs"
+              ></div>
+
+              <p class="form-error budget-error" id="budgetError" role="alert"></p>
+
+              <div class="budget-form-actions">
+                <button class="button button-primary" type="submit" id="saveBudget">
+                  保存预算
+                </button>
+                <span>分类预算之和不能超过总预算</span>
+              </div>
+            </form>
+
+            <article class="budget-breakdown">
+              <div class="budget-breakdown-heading">
+                <div>
+                  <h3>分类使用情况</h3>
+                  <p id="budgetAllocationSummary">尚未分配分类预算</p>
+                </div>
+              </div>
+
+              <div class="budget-progress-list" id="budgetProgressList"></div>
+
+              <div class="budget-progress-empty" id="budgetProgressEmpty">
+                <span aria-hidden="true">◌</span>
+                <p>设置预算后，这里会显示每个分类的额度和使用进度。</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="workspace-grid" aria-label="记账与趋势">
+          <article class="panel form-panel" id="transactionFormCard">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow" id="formModeLabel">新账单</p>
+                <h2 id="formTitle">记录一笔收支</h2>
+              </div>
+              <span class="panel-index" aria-hidden="true">01</span>
+            </div>
+
+            <form id="transactionForm" novalidate>
+              <fieldset class="type-switch">
+                <legend class="sr-only">选择收入或支出</legend>
+                <label>
+                  <input type="radio" name="type" value="expense" checked />
+                  <span>支出</span>
+                </label>
+                <label>
+                  <input type="radio" name="type" value="income" />
+                  <span>收入</span>
+                </label>
+              </fieldset>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span>金额</span>
+                  <span class="amount-input">
+                    <span aria-hidden="true">¥</span>
+                    <input
+                      id="amount"
+                      name="amount"
+                      type="number"
+                      inputmode="decimal"
+                      min="0.01"
+                      max="99999999.99"
+                      step="0.01"
+                      placeholder="0.00"
+                      autocomplete="off"
+                      required
+                    />
+                  </span>
+                </label>
+
+                <label class="field">
+                  <span>分类</span>
+                  <select id="category" name="category" required></select>
+                </label>
+
+                <label class="field">
+                  <span>日期</span>
+                  <input id="date" name="date" type="date" required />
+                </label>
+
+                <label class="field">
+                  <span>备注 <small>选填</small></span>
+                  <input
+                    id="note"
+                    name="note"
+                    type="text"
+                    maxlength="80"
+                    placeholder="例如：朋友聚餐"
+                    autocomplete="off"
+                  />
+                </label>
+              </div>
+
+              <p class="form-error" id="formError" role="alert"></p>
+
+              <div class="form-actions">
+                <button class="button button-primary" type="submit" id="submitButton">
+                  保存账单
+                </button>
+                <button
+                  class="button button-quiet"
+                  type="button"
+                  id="cancelEdit"
+                  hidden
+                >
+                  取消编辑
+                </button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading chart-heading">
+              <div>
+                <p class="eyebrow">月度趋势</p>
+                <h2>收支变化</h2>
+              </div>
+              <div class="chart-legend" aria-label="图表图例">
+                <span><i class="legend-income"></i>收入</span>
+                <span><i class="legend-expense"></i>支出</span>
+              </div>
+            </div>
+            <p class="chart-caption" id="chartCaption">最近 6 个月</p>
+            <div class="chart-scroll">
+              <div
+                class="monthly-chart"
+                id="monthlyChart"
+                role="img"
+                aria-label="最近六个月的收入与支出柱状图"
+              ></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel ledger-panel" aria-labelledby="ledgerTitle">
+          <div class="ledger-heading">
+            <div>
+              <p class="eyebrow">账单记录</p>
+              <h2 id="ledgerTitle">
+                明细
+                <span class="count-badge" id="transactionCount">0 笔</span>
+              </h2>
+            </div>
+
+            <div class="filters" aria-label="账单筛选">
+              <label class="filter-field">
+                <span>月份</span>
+                <select id="monthFilter"></select>
+              </label>
+              <label class="filter-field">
+                <span>分类</span>
+                <select id="categoryFilter"></select>
+              </label>
+              <button
+                class="text-button"
+                id="clearFilters"
+                type="button"
+                disabled
+              >
+                清除筛选
+              </button>
+            </div>
+          </div>
+
+          <div class="list-labels" aria-hidden="true">
+            <span>日期与分类</span>
+            <span>备注</span>
+            <span>金额</span>
+            <span>操作</span>
+          </div>
+
+          <div class="transaction-list" id="transactionList"></div>
+
+          <div class="empty-ledger" id="emptyLedger" hidden>
+            <span class="empty-mark" aria-hidden="true">∅</span>
+            <h3 id="emptyTitle">账本还是空的</h3>
+            <p id="emptyText">记下第一笔收支，概览和图表就会自动更新。</p>
+            <button class="button button-secondary" id="emptyAddButton" type="button">
+              添加第一笔
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>数据仅保存在当前浏览器中，不会上传到网络。</p>
+        <p>My Money · 保持简单</p>
+      </footer>
+    </div>
+
+    <dialog class="confirm-dialog" id="deleteDialog" aria-labelledby="deleteTitle">
+      <div class="dialog-mark" aria-hidden="true">−</div>
+      <h2 id="deleteTitle">删除这笔账单？</h2>
+      <p id="deleteDescription">删除后无法撤销，请确认是否继续。</p>
+      <div class="dialog-actions">
+        <button class="button button-quiet" id="cancelDelete" type="button">
+          保留账单
+        </button>
+        <button class="button button-danger" id="confirmDelete" type="button">
+          确认删除
+        </button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <noscript>
+      <div class="noscript-message">
+        My Money 需要启用 JavaScript 才能记录和保存账单。
+      </div>
+    </noscript>
+
+    <script src="js/storage.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
